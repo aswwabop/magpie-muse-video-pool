@@ -622,7 +622,7 @@ export const MuseVideoPoolPlugin = async (input, options) => {
   config: async (cfg) => {
     cfg.provider ??= {};
     cfg.provider[PROVIDER] ??= {
-      name: "Muse Video Pool (local)",
+      name: "Magpie × 叠号 · Muse 视频号池",
       npm: "@ai-sdk/openai-compatible",
       api: normalizeBaseUrl(options?.baseUrl || process.env.MUSE_VIDEO_POOL_BASE_URL),
       models: { [SEED_MODEL_ID]: configModel() },

@@ -66,7 +66,7 @@ magpie plugin
 magpie provider models muse-video-pool
 ```
 
-然后在 magpie 里把视频生成模型选成 `Muse Video Pool (local) / muse-video`，其他 agent 就能用了。也可以直接调 magpie 网关：
+然后在 magpie 里把视频生成模型选成 `Magpie × 叠号 · Muse 视频号池 / muse-video`，其他 agent 就能用了。也可以直接调 magpie 网关：
 
 ```powershell
 curl http://127.0.0.1:3425/v1/models?kind=video -H "Authorization: Bearer magpie-test"

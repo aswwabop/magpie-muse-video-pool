@@ -20,7 +20,7 @@
   "license": "MIT",
   "magpie": {
     "maxConcurrency": 2,
-    "name": "Muse 视频号池",
+    "name": "Magpie × 叠号 · Muse 视频号池",
     "summary": {
       "en": "Local Muse account-pool gateway as a video model for every agent in magpie.",
       "zh": "把本机 Muse 号池网关接进 magpie，作为其他 agent 的视频生成模型。"
