@@ -1,4 +1,4 @@
-// 把便携桥装进主人选定的叠号安装目录下的 magpie-bridge 子文件夹。
+// 把便携桥装进你选定的叠号安装目录下的 magpie-bridge 子文件夹。
 // 只新增一个带标记的子文件夹，绝不改叠号原有文件；卸载时按清单只删这个子文件夹。
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -61,7 +61,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   run.then((r) => console.log(JSON.stringify(r, null, 2))).catch((e) => { console.error(e.message); process.exit(1); });
 }
 
-// 主人粘贴的路径各种样子都认：带引号、指向 exe、指向子文件夹、尾巴带斜杠。
+// 你粘贴的路径各种样子都认：带引号、指向 exe、指向子文件夹、尾巴带斜杠。
 export async function normalizeDiehaoDir(input) {
   if (!input) return undefined;
   let p = String(input).trim().replace(/^["']|["']$/g, "");
@@ -80,7 +80,7 @@ export async function normalizeDiehaoDir(input) {
   return p;
 }
 
-// 调用主人电脑自己的文件管理器选根目录：Windows 文件夹选择框 / macOS Finder / Linux zenity。
+// 调用你的电脑自己的文件管理器选根目录：Windows 文件夹选择框 / macOS Finder / Linux zenity。
 export async function pickFolderNative({ platform = process.platform, execFileImpl } = {}) {
   const { execFile } = await import("node:child_process");
   const run = execFileImpl ?? ((cmd, args) => new Promise((resolve, reject) =>

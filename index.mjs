@@ -553,7 +553,7 @@ function accountPickerPrompts(discovered) {
         type: "text",
         key: "diehaoDir",
         message: "叠号安装目录（选填；填了可在供应商卡片一键把桥装进该目录的 magpie-bridge 子文件夹，卸载插件时一并删除）",
-        placeholder: "C:\\Users\\主人\\AppData\\Local\\叠号",
+        placeholder: "C:\\Users\\<用户名>\\AppData\\Local\\叠号",
       },
     ];
   }
@@ -588,7 +588,7 @@ function accountPickerPrompts(discovered) {
       type: "text",
       key: "diehaoDir",
       message: "叠号安装目录（选填；填了可在供应商卡片一键把桥装进该目录的 magpie-bridge 子文件夹，卸载插件时一并删除）",
-      placeholder: "C:\\Users\\主人\\AppData\\Local\\叠号",
+      placeholder: "C:\\Users\\<用户名>\\AppData\\Local\\叠号",
     },
   ];
 }

@@ -6,7 +6,8 @@
   "files": [
     "index.mjs",
     "README.md",
-    "docs"
+    "docs",
+    "scripts"
   ],
   "keywords": [
     "magpie",
