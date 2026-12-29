@@ -1,0 +1,41 @@
+{
+  "description": "Magpie/OpenCode provider plugin: a local Muse account-pool gateway as a video-generation model for other agents.",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "index.mjs",
+    "README.md",
+    "docs"
+  ],
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "opencode",
+    "opencode-plugin",
+    "muse",
+    "video-generation",
+    "account-pool"
+  ],
+  "license": "MIT",
+  "magpie": {
+    "maxConcurrency": 2,
+    "name": "Muse 视频号池",
+    "summary": {
+      "en": "Local Muse account-pool gateway as a video model for every agent in magpie.",
+      "zh": "把本机 Muse 号池网关接进 magpie，作为其他 agent 的视频生成模型。"
+    },
+    "providers": {
+      "muse-video-pool": {
+        "localFolder": true
+      }
+    }
+  },
+  "main": "./index.mjs",
+  "name": "magpie-muse-video-pool",
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
