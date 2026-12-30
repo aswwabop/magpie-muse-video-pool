@@ -623,15 +623,15 @@ export const MuseVideoPoolPlugin = async (input, options) => {
     methods: [
       {
         type: "api",
-        label: "号池密钥（随便填，自动配对本机叠号桥）",
-        placeholder: "随便填，如 local；真密钥由插件自动读配对文件",
+        label: "不用填，自动配对本机叠号桥（留空即可）",
+        placeholder: "留空即可；真密钥由插件自动读配对文件",
         // Sign-in is one choice only: which accounts. Gateway address,
         // key and 叠号 directory are auto-discovered / handled from the
         // provider card, never typed here.
         prompts: accountPickerPrompts(discovered),
         async authorize(inputs) {
           const baseUrl = normalizeBaseUrl(inputs?.baseUrl);
-          const key = inputs?.key;
+          const key = typeof inputs?.key === "string" ? inputs.key.trim() : inputs?.key;
           try {
             const res = await fetch(`${baseUrl}/models`, {
               headers: key ? { authorization: `Bearer ${key}` } : {},
