@@ -575,6 +575,16 @@ function accountPickerPrompts(discovered) {
   ];
 }
 
+function cardActions() {
+  return [
+    { id: "one-click-bridge", label: "一键安装并启动桥", labels: { zh: "一键安装并启动桥" } },
+    { id: "pool-status", label: "号池状态", labels: { zh: "号池状态" } },
+    { id: "refresh-accounts", label: "刷新账号", labels: { zh: "刷新账号" } },
+    { id: "pick-and-install-bridge", label: "选择叠号目录并安装桥", labels: { zh: "选择叠号目录并安装桥" } },
+    { id: "uninstall-bridge", label: "卸载桥", labels: { zh: "卸载桥" } },
+  ];
+}
+
 export const MuseVideoPoolPlugin = async (input, options) => {
   const discovered =
     options?.baseUrl || process.env.MUSE_VIDEO_POOL_BASE_URL
@@ -747,13 +757,7 @@ export const MuseVideoPoolPlugin = async (input, options) => {
           windows,
           ...(input?.magpie?.cardActions
             ? {
-                actions: [
-                  { id: "pool-status", label: "号池状态", labels: { zh: "号池状态" } },
-                  { id: "refresh-accounts", label: "刷新账号", labels: { zh: "刷新账号" } },
-                  { id: "pick-and-install-bridge", label: "选择叠号目录并安装桥", labels: { zh: "选择叠号目录并安装桥" } },
-                  { id: "install-bridge", label: "安装桥到叠号目录", labels: { zh: "安装桥到叠号目录" } },
-                  { id: "uninstall-bridge", label: "卸载桥", labels: { zh: "卸载桥" } },
-                ],
+                actions: cardActions(),
               }
             : {}),
           user: `${cfg.baseUrl} · ${selection}`,
@@ -764,14 +768,27 @@ export const MuseVideoPoolPlugin = async (input, options) => {
       } catch {
         return {
           plan: "Local Muse pool",
-          error: "还没识别到桥版叠号：请先运行桥版叠号，在「设置 → MCP」页顶部打开 Magpie 桥开关，勾选账号加入号池，再点「刷新账号」。",
+          error: "还没识别到桥版叠号：点「一键安装并启动桥」自动下载启动（先关原版叠号），桥版里设置→MCP 打开 Magpie 桥、勾账号加入号池，再点「刷新账号」。",
           windows: [],
+          ...(input?.magpie?.cardActions ? { actions: cardActions() } : {}),
         };
       }
     },
     async action(getAuth, _provider, { id, signal } = {}) {
       const auth = await getAuth();
       const cfg = await resolveDiscoveredConfig(resolveConfig(auth, options));
+      if (id === "one-click-bridge") {
+        try {
+          const installer = await import("./scripts/bridge-installer.mjs");
+          let diehaoDir = auth?.diehaoDir || options?.diehaoDir || process.env.MUSE_VIDEO_POOL_DIEHAO_DIR;
+          diehaoDir = await installer.normalizeDiehaoDir(diehaoDir) || await installer.detectDiehaoDir();
+          const r = await installer.oneClickInstallAndLaunch({ diehaoDir });
+          discoveryCache = undefined;
+          return { message: r.message };
+        } catch (err) {
+          return { message: `一键安装桥失败：${String(err?.message ?? err)}` };
+        }
+      }
       if (id === "install-bridge" || id === "uninstall-bridge" || id === "pick-and-install-bridge") {
         try {
           const installer = await import("./scripts/bridge-installer.mjs");

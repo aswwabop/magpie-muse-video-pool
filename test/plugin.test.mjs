@@ -387,3 +387,38 @@ test("pasted diehao paths normalize: quotes, exe path, subfolder", async (t) => 
   assert.equal(await normalizeDiehaoDir(`${root}/叠号.exe`), root);
   assert.equal(await normalizeDiehaoDir(`${root}/resources/`), root);
 });
+
+test("one-click bridge: downloads release zip, extracts, launches; existing bridge launches directly", async () => {
+  const { mkdtemp, writeFile, mkdir, readdir } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { oneClickInstallAndLaunch, bridgeAssetUrl } = await import("../scripts/bridge-installer.mjs");
+  assert.match(bridgeAssetUrl("win32"), /releases\/download\/v0\.2\.0\/magpie-bridge-payload-windows\.zip$/);
+  assert.match(bridgeAssetUrl("darwin"), /magpie-bridge-payload-macos\.zip$/);
+  const diehao = await mkdtemp(`${tmpdir()}/diehao-oneclick-`);
+  await writeFile(`${diehao}/叠号.exe`, "original");
+  let fetched = "";
+  const fetchImpl = async (url) => { fetched = url; return { ok: true, arrayBuffer: async () => new TextEncoder().encode("zip").buffer }; };
+  const execImpl = async (cmd, args) => {
+    // simulate Expand-Archive: last arg pair carries destination in script; create payload in target
+    const dest = `${diehao}/magpie-bridge`;
+    await mkdir(dest, { recursive: true });
+    await writeFile(`${dest}/叠号-Magpie桥版.exe`, "bridge");
+    await writeFile(`${dest}/sing-box.exe`, "sidecar");
+  };
+  const launched = [];
+  const spawnImpl = (exe) => { launched.push(exe); return { unref() {} }; };
+  const r = await oneClickInstallAndLaunch({ diehaoDir: diehao, platform: "win32", fetchImpl, execImpl, spawnImpl });
+  assert.equal(r.downloaded, true);
+  assert.match(fetched, /v0\.2\.0/);
+  assert.match(r.executable, /叠号-Magpie桥版\.exe$/);
+  assert.deepEqual(launched, [r.executable]);
+  assert.ok((await readdir(r.target)).includes(".magpie-bridge-manifest.json"));
+  assert.match(r.message, /先关掉原版叠号/);
+  // second click: no download, direct launch
+  let fetched2 = false;
+  const r2 = await oneClickInstallAndLaunch({ diehaoDir: diehao, platform: "win32",
+    fetchImpl: async () => { fetched2 = true; throw new Error("should not download"); }, execImpl, spawnImpl });
+  assert.equal(r2.downloaded, false);
+  assert.equal(fetched2, false);
+  assert.equal(launched.length, 2);
+});
