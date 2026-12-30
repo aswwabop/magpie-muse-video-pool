@@ -546,14 +546,8 @@ function accountPickerPrompts(discovered) {
       {
         type: "text",
         key: "accounts",
-        message: "选择号池账号/分组（叠号别名或 @分组名，逗号分隔；留空=全部已加入账号）",
+        message: "选择号池账号/分组（还没识别到桥也可以先留空=全部已加入账号；地址与密钥自动识别，不用填）",
         placeholder: "小号一, @视频组",
-      },
-      {
-        type: "text",
-        key: "diehaoDir",
-        message: "叠号安装目录（选填；填了可在供应商卡片一键把桥装进该目录的 magpie-bridge 子文件夹，卸载插件时一并删除）",
-        placeholder: "C:\\Users\\<用户名>\\AppData\\Local\\叠号",
       },
     ];
   }
@@ -583,12 +577,6 @@ function accountPickerPrompts(discovered) {
       key: "customAccounts",
       message: "自定义组合（仅选了自定义时填写：别名或 @分组名，逗号分隔）",
       placeholder: "小号一, @视频组",
-    },
-    {
-      type: "text",
-      key: "diehaoDir",
-      message: "叠号安装目录（选填；填了可在供应商卡片一键把桥装进该目录的 magpie-bridge 子文件夹，卸载插件时一并删除）",
-      placeholder: "C:\\Users\\<用户名>\\AppData\\Local\\叠号",
     },
   ];
 }
@@ -635,30 +623,12 @@ export const MuseVideoPoolPlugin = async (input, options) => {
     methods: [
       {
         type: "api",
-        label: "Local Muse pool gateway key",
-        placeholder: "gateway key (any value if the gateway has none)",
-        prompts: [
-          {
-            type: "text",
-            key: "baseUrl",
-            message: "Local pool gateway address",
-            placeholder: DEFAULT_BASE,
-            validate: (v) =>
-              !v || /^https?:\/\/\S+$/.test(v.trim())
-                ? undefined
-                : "Starts with http:// or https://",
-          },
-          ...accountPickerPrompts(discovered),
-          {
-            type: "select",
-            key: "videoPath",
-            message: "Where the gateway creates videos",
-            options: [
-              { label: "POST /v1/videos (OpenAI shape)", value: "videos" },
-              { label: "POST /v1/videos/generations", value: "videos/generations" },
-            ],
-          },
-        ],
+        label: "号池密钥（随便填，自动配对本机叠号桥）",
+        placeholder: "随便填，如 local；真密钥由插件自动读配对文件",
+        // Sign-in is one choice only: which accounts. Gateway address,
+        // key and 叠号 directory are auto-discovered / handled from the
+        // provider card, never typed here.
+        prompts: accountPickerPrompts(discovered),
         async authorize(inputs) {
           const baseUrl = normalizeBaseUrl(inputs?.baseUrl);
           const key = inputs?.key;
@@ -684,7 +654,7 @@ export const MuseVideoPoolPlugin = async (input, options) => {
                 inputs?.accounts === "__custom__" ? inputs?.customAccounts : inputs?.accounts,
               ).join(","),
               videoPath: inputs?.videoPath || "videos",
-              email: inputs?.baseUrl?.trim() ? baseUrl : "auto-discover 叠号",
+              email: inputs?.baseUrl?.trim() ? baseUrl : "自动识别本机叠号",
             },
           };
         },
@@ -816,7 +786,7 @@ export const MuseVideoPoolPlugin = async (input, options) => {
             if (!diehaoDir) return { message: "没选目录，桥未安装" };
           }
           diehaoDir = await installer.normalizeDiehaoDir(diehaoDir) || await installer.detectDiehaoDir();
-          if (!diehaoDir) return { message: "没找到叠号安装目录：点「选择叠号目录并安装桥」用文件管理器选，或在登录时粘贴目录" };
+          if (!diehaoDir) return { message: "没找到叠号安装目录：点「选择叠号目录并安装桥」用文件管理器选" };
           if (id === "install-bridge" || id === "pick-and-install-bridge") {
             const r = await installer.installBridge({ diehaoDir, bridgeSourceDir: options?.bridgeSourceDir || process.env.MUSE_VIDEO_POOL_BRIDGE_DIR });
             return { message: `桥已装到 ${r.target}（带标记清单，卸载插件时可一并删除）` };

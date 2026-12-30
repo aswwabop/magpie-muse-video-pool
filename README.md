@@ -32,7 +32,7 @@ magpie 插件运行在 magpie 的 Bun 插件宿主里，只能声明 provider、
 
 ## 和叠号接通（不用复制 token）
 
-叠号侧桥开启时会在叠号自己的数据目录写一个配对文件 `magpie-bridge.json`（端口+token）。插件和叠号在同一台电脑上，加载时自动读它，所以接通顺序只有：打开带桥的叠号（便携版，不覆盖原版安装）→ 设置里打开 Magpie 桥开关、勾选进号池的账号 → 回 magpie 供应商页登录插件，下拉选账号或分组，保存。地址和 token 都不用手填；手动填写仍然优先，配对文件读不到时退回自动探测端口。
+叠号侧桥开启时会在叠号自己的数据目录写一个配对文件 `magpie-bridge.json`（端口+token）。插件和叠号在同一台电脑上，加载时自动读它，所以接通顺序只有：打开带桥的叠号（便携版，不覆盖原版安装）→ 设置里打开 Magpie 桥开关、勾选进号池的账号 → 回 magpie 供应商页登录插件，下拉选账号或分组，保存。地址和 token 都不用手填，登录页也没有这些输入框；配对文件读不到时退回自动探测端口。
 
 ## 自动识别本机叠号
 
@@ -49,13 +49,13 @@ magpie 插件运行在 magpie 的 Bun 插件宿主里，只能声明 provider、
 | `GET {base}/videos/{id}/content` | 成片字节（任务没给 `url` 时插件用这个地址） |
 | `GET {base}/models` | `{ "data": [{ "id": "muse-video" }] }`，id 含 `video` 的会被列为视频模型 |
 
-如果网关建任务走的是 `POST /v1/videos/generations`，登录时在选项里选那一项即可。
+网关建任务路径插件会自动试 `POST /v1/videos` 与 `POST /v1/videos/generations`，登录时不用选。
 
 ## 安装
 
 1. **下载桥**：到桥仓库的 [Release v0.1.0](https://github.com/aswwabop/multi-agent-account-manager-magpie/releases/tag/v0.1.0) 下载对应系统的桥包（Windows：`magpie-bridge-payload-windows.zip`，macOS：`magpie-bridge-payload-macos.zip`）并解压。桥仓库：[aswwabop/multi-agent-account-manager-magpie](https://github.com/aswwabop/multi-agent-account-manager-magpie)。
 2. **在 magpie 装插件**：在 magpie 插件页搜索本插件安装，或用命令行 `magpie plugin add <本仓库地址或本地文件夹>`，然后 `magpie plugin login muse-video-pool`。
-3. **选叠号目录安装桥**：登录时填写叠号安装目录（也可粘贴路径，插件会自动识别根目录），在供应商卡片点「选择叠号目录并安装桥」用文件管理器选根目录，桥会装进叠号目录下的 `magpie-bridge` 子文件夹并带标记清单，只新增这一个文件夹、不改叠号原有文件。卸载：先关桥版退出桥，在 magpie 供应商卡片点「卸载桥」整夹删除叠号目录下的 `magpie-bridge` 子文件夹，再在 magpie 移除/停用插件，最后删下载解压的发行包；重新运行原版即可恢复原样。不要手动逐个删叠号原有文件。
+3. **选叠号目录安装桥**：登录不用填目录，在供应商卡片点「选择叠号目录并安装桥」用文件管理器选根目录，桥会装进叠号目录下的 `magpie-bridge` 子文件夹并带标记清单，只新增这一个文件夹、不改叠号原有文件。卸载：先关桥版退出桥，在 magpie 供应商卡片点「卸载桥」整夹删除叠号目录下的 `magpie-bridge` 子文件夹，再在 magpie 移除/停用插件，最后删下载解压的发行包；重新运行原版即可恢复原样。不要手动逐个删叠号原有文件。
 4. **开桥勾账号**：关掉原版叠号，运行 `magpie-bridge` 文件夹里的桥版程序（与原版共用数据、不用重登，两者不要同时开；macOS 未签名需右键选「打开」），在设置里打开 Magpie 桥开关，勾选要加入号池的 Muse 账号并填单段秒数。建议先只勾一个小号试。
 5. **选账号保存**：回 magpie 插件登录，下拉选账号或叠号分组保存，地址与 token 由插件自动配对，不用复制。其他 agent 选 `Magpie × 叠号 · Muse 视频号池 / muse-video` 即可派活；也可直接调 magpie 网关：
 
@@ -72,7 +72,7 @@ curl http://127.0.0.1:3425/v1/videos -H "Authorization: Bearer magpie-test" `
 
 ## 配置
 
-登录时填的网关地址和建任务路径会随账号保存。也可以用插件选项或环境变量覆盖默认值：
+登录只选账号/分组，网关地址、密钥、建任务路径都自动识别（旧登录保存的地址继续兼容）。高级用户可用插件选项或环境变量覆盖默认值：
 
 ```powershell
 magpie plugin options magpie-muse-video-pool '{"baseUrl":"http://127.0.0.1:1412/v1","videoPath":"videos","waitMs":180000}'
