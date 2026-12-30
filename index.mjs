@@ -537,19 +537,13 @@ async function chatToVideo({ cfg, headers, body, signal, fetchImpl }) {
 // The provider sign-in account picker. When 叠号's Magpie bridge answers at
 // plugin load, magpie shows a real dropdown in the provider page: all joined
 // accounts, each 叠号 group, each single account, or a custom combination.
-// Without a bridge it falls back to a text field for aliases / @分组名.
+// Without a bridge there is nothing to pick yet: no prompts at all, sign-in
+// proceeds directly and empty selection means all joined accounts.
 function accountPickerPrompts(discovered) {
   const accounts = discovered?.magpieBridge?.accounts ?? [];
   const groups = discovered?.magpieBridge?.groups ?? [];
   if (!accounts.length && !groups.length) {
-    return [
-      {
-        type: "text",
-        key: "accounts",
-        message: "选择号池账号/分组（还没识别到桥也可以先留空=全部已加入账号；地址与密钥自动识别，不用填）",
-        placeholder: "小号一, @视频组",
-      },
-    ];
+    return [];
   }
   const options = [
     { label: `全部已加入账号（${accounts.map((a) => a.alias).filter(Boolean).join("、") || "无"}）`, value: "" },
@@ -770,9 +764,7 @@ export const MuseVideoPoolPlugin = async (input, options) => {
       } catch {
         return {
           plan: "Local Muse pool",
-          error: cfg.discovered?.running
-            ? `叠号 is running on this machine, but its Magpie bridge is not answering at ${cfg.baseUrl} — enable the Magpie bridge in 叠号 settings (or start the local pool gateway).`
-            : `Gateway not reachable at ${cfg.baseUrl} and no 叠号 was detected on this machine — start 叠号 / the local pool service first.`,
+          error: "还没识别到桥版叠号：请先运行桥版叠号，在「设置 → MCP」页顶部打开 Magpie 桥开关，勾选账号加入号池，再点「刷新账号」。",
           windows: [],
         };
       }

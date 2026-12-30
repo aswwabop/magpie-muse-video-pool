@@ -122,7 +122,7 @@ test("usage reports a stopped gateway plainly instead of throwing", async () => 
     key: "k",
     metadata: { baseUrl: "http://127.0.0.1:9/v1" },
   }));
-  assert.match(usage.error, /not reachable/);
+  assert.match(usage.error, /还没识别到桥版叠号/);
 });
 
 test("auto-discovery finds a local 叠号 Magpie bridge and prefers it over the default gateway", async (t) => {
@@ -201,7 +201,8 @@ test("user picks pool accounts and 叠号 groups at sign-in; selection reaches t
   // Sign-in prompt stores the pick; empty gateway address stays empty so
   // auto-discovery of 叠号 still works after login.
   const method = hooks.auth.methods[0];
-  assert.ok(method.prompts.some((p) => p.key === "accounts"));
+  // No bridge discovered: no account text box at all, sign-in goes straight through.
+  assert.deepEqual(method.prompts, []);
   assert.equal(method.keyless, true);
   assert.equal(method.placeholder, undefined);
   const saved = await method.authorize({ accounts: "小号一,@视频组" });
