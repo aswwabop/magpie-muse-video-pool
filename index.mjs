@@ -623,8 +623,11 @@ export const MuseVideoPoolPlugin = async (input, options) => {
     methods: [
       {
         type: "api",
-        label: "不用填，自动配对本机叠号桥（留空即可）",
-        placeholder: "留空即可；真密钥由插件自动读配对文件",
+        // keyless: magpie skips the key field entirely; authorize below
+        // supplies the local credential and the real bridge token is read
+        // from the pairing file at request time.
+        keyless: true,
+        label: "选择号池账号（自动识别本机叠号）",
         // Sign-in is one choice only: which accounts. Gateway address,
         // key and 叠号 directory are auto-discovered / handled from the
         // provider card, never typed here.

@@ -202,8 +202,9 @@ test("user picks pool accounts and 叠号 groups at sign-in; selection reaches t
   // auto-discovery of 叠号 still works after login.
   const method = hooks.auth.methods[0];
   assert.ok(method.prompts.some((p) => p.key === "accounts"));
-  assert.match(method.label, /不用填.*留空即可/);
-  const saved = await method.authorize({ key: "  ", baseUrl: "", accounts: "小号一,@视频组" });
+  assert.equal(method.keyless, true);
+  assert.equal(method.placeholder, undefined);
+  const saved = await method.authorize({ accounts: "小号一,@视频组" });
   assert.equal(saved.key, "local");
   assert.equal(saved.metadata.baseUrl, "");
   assert.equal(saved.metadata.accounts, "小号一,@视频组");

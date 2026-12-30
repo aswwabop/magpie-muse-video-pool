@@ -72,7 +72,7 @@ curl http://127.0.0.1:3425/v1/videos -H "Authorization: Bearer magpie-test" `
 
 ## 配置
 
-登录只选账号/分组，网关地址、密钥、建任务路径都自动识别（旧登录保存的地址继续兼容）。高级用户可用插件选项或环境变量覆盖默认值：
+登录没有密钥栏，只选账号/分组，网关地址与建任务路径都自动识别（旧登录保存的地址继续兼容）。高级用户可用插件选项或环境变量覆盖默认值：
 
 ```powershell
 magpie plugin options magpie-muse-video-pool '{"baseUrl":"http://127.0.0.1:1412/v1","videoPath":"videos","waitMs":180000}'
